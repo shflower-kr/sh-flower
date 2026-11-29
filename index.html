@@ -256,6 +256,8 @@
   .field input::placeholder{color:#B6AA9D}
   .field input:focus{outline:none;border-color:var(--wine);box-shadow:0 0 0 3px rgba(107,29,47,.08)}
   .err-msg{display:none;margin-top:5px;font-size:11.5px;color:#A62E3E}
+  .hint-msg{margin-top:5px;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
+  .hint-msg[hidden]{display:none}
   .field.err input{border-color:#C4555F;background:#FFF8F8}
   .field.err .err-msg{display:block}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
@@ -566,7 +568,8 @@
         </div>
         <div class="field" data-field="when">
           <label for="fWhen">일시 <span class="req">필수</span></label>
-          <input id="fWhen" type="datetime-local">
+          <input id="fWhen" type="datetime-local" placeholder="예: 12월 5일 오후 2시 예식 또는 행사">
+          <p class="hint-msg" id="fWhenHint">예: 12월 5일 오후 2시 예식 또는 행사</p>
           <p class="err-msg">일시를 골라 주세요.</p>
         </div>
         <div class="field" data-field="ribbon">
@@ -632,6 +635,7 @@
     condolence: {
       name: "근조 3단 화환",
       sub: "규격과 지역을 고르시면 금액이 바로 나옵니다.",
+      whenHint: "예: 12월 5일 (또는 오늘 바로)",
       options: [
         { id: "metro", label: "수도권", note: "서울 · 경기 · 인천", price: 60000 },
         { id: "nation", label: "전국", note: "수도권 외 지역", price: 90000 },
@@ -642,6 +646,7 @@
     congratulation: {
       name: "축하 3단 화환",
       sub: "규격과 지역을 고르시면 금액이 바로 나옵니다.",
+      whenHint: "예: 12월 5일 오후 2시 예식 또는 행사",
       options: [
         { id: "metro", label: "수도권", note: "서울 · 경기 · 인천", price: 60000 },
         { id: "nation", label: "전국", note: "수도권 외 지역", price: 90000 }
@@ -651,6 +656,7 @@
     large: {
       name: "4단 · 특대 화환",
       sub: "규모에 맞춰 전화로 안내드립니다.",
+      whenHint: "예: 12월 5일 오후 2시 예식 또는 행사",
       inquiry: true,
       options: [{ id: "consult", label: "전화 상담", note: "4단 · 특대 규모 상담", price: null }],
       ribbons: ["삼가 故人의 冥福을 빕니다", "祝 開業", "祝 發展"]
@@ -658,6 +664,7 @@
     plant: {
       name: "동·서양란 / 개업 화분",
       sub: "화분 종류와 크기에 맞춰 안내드립니다.",
+      whenHint: "예: 12월 5일 오전 11시 개업식 또는 행사",
       inquiry: true,
       options: [{ id: "consult", label: "전화 상담", note: "동·서양란 · 개업 화분 상담", price: null }],
       ribbons: ["祝 開業", "祝 發展", "祝 昇進"]
@@ -728,6 +735,7 @@
   var mTotal = $("#mTotal"), mPrimary = $("#mPrimary"), mStatus = $("#mStatus");
   var mConsult = $("#mConsult"), mFootNote = $("#mFootNote");
   var fPlace = $("#fPlace"), fWhen = $("#fWhen"), fRibbon = $("#fRibbon");
+  var fWhenHint = $("#fWhenHint");
   var fSender = $("#fSender"), fPhone = $("#fPhone"), mChips = $("#mChips");
   var payBank = $("#payBank"), payCard = $("#payCard");
 
@@ -840,6 +848,9 @@
     mTitle.textContent = p.name;
     mSub.textContent = p.sub;
     fRibbon.placeholder = p.inquiry ? "축하·근조 문구" : p.ribbons[0];
+    fWhen.placeholder = p.whenHint;
+    fWhenHint.textContent = p.whenHint;
+    fWhenHint.hidden = false;
     mOptions.style.display = p.inquiry ? "none" : "";
     mOptBlock.style.display = p.inquiry ? "none" : "";
     mPayBlock.style.display = p.inquiry ? "none" : "";
@@ -903,6 +914,10 @@
   $$(".pay-tab", modal).forEach(function (t) {
     t.addEventListener("click", function () { setPay(t.getAttribute("data-pay")); });
   });
+
+  /* the example hint under 일시 stays only until a date is chosen */
+  fWhen.addEventListener("input", function () { fWhenHint.hidden = !!fWhen.value; });
+  fWhen.addEventListener("change", function () { fWhenHint.hidden = !!fWhen.value; });
 
   /* clear a field's error as soon as it is edited */
   [fPlace, fWhen, fRibbon, fSender, fPhone].forEach(function (el) {
