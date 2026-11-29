@@ -268,6 +268,10 @@
     font-size:11.5px;cursor:pointer;transition:border-color .15s,color .15s;font-family:inherit;
   }
   .chip:hover{border-color:var(--gold);color:var(--wine)}
+  .chip.is-on{border-color:var(--wine);color:var(--wine);background:#FFFBF6;box-shadow:inset 0 0 0 1px var(--wine)}
+  .opt-mark{font-size:9.5px;letter-spacing:.06em;color:var(--muted);border:1px solid #E5D9C8;padding:0 4px;line-height:1.5}
+  .rcpt-inputs{display:grid;gap:8px;margin-top:9px}
+  .rcpt-inputs input[hidden]{display:none}
 
   .pays{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #E5D9C8;background:#fff}
   .pay-tab{
@@ -594,6 +598,20 @@
           <input id="fDepositor" type="text" placeholder="예: 황재완" maxlength="20" autocomplete="name">
           <p class="err-msg">입금하실 분 성함을 적어 주세요.</p>
         </div>
+        <div class="field" data-field="receipt" id="mReceiptField">
+          <label>계산서 · 현금영수증 <span class="opt-mark">(선택)</span></label>
+          <div class="chips" id="mReceiptChips" role="radiogroup" aria-label="계산서 · 현금영수증">
+            <button class="chip is-on" type="button" data-receipt="none" role="radio" aria-checked="true">필요 없음</button>
+            <button class="chip" type="button" data-receipt="cash" role="radio" aria-checked="false">현금영수증</button>
+            <button class="chip" type="button" data-receipt="invoice" role="radio" aria-checked="false">계산서</button>
+          </div>
+          <div class="rcpt-inputs">
+            <input id="fReceiptCash" type="text" placeholder="예: 010-1234-5678 또는 사업자번호" maxlength="30" autocomplete="off" hidden>
+            <input id="fReceiptBiz" type="text" placeholder="사업자등록번호 예: 123-45-67890" maxlength="20" autocomplete="off" hidden>
+            <input id="fReceiptEmail" type="email" placeholder="계산서 받으실 이메일" maxlength="60" autocomplete="email" hidden>
+          </div>
+          <p class="hint-msg" id="mReceiptHint" hidden>비워 두고 나중에 문자로 보내주셔도 됩니다.</p>
+        </div>
       </fieldset>
 
       <p class="consult" id="mConsult" hidden>4단·특대와 화분은 규모와 자리에 따라 가격이 달라집니다. 내용을 남겨주시면 전화로 안내드린 뒤 주문을 확정합니다.</p>
@@ -743,9 +761,11 @@
   var fWhenHint = $("#fWhenHint");
   var fSender = $("#fSender"), fPhone = $("#fPhone"), mChips = $("#mChips");
   var fDepositor = $("#fDepositor"), mDepositorField = $("#mDepositorField");
+  var mReceiptField = $("#mReceiptField"), mReceiptChips = $("#mReceiptChips"), mReceiptHint = $("#mReceiptHint");
+  var fReceiptCash = $("#fReceiptCash"), fReceiptBiz = $("#fReceiptBiz"), fReceiptEmail = $("#fReceiptEmail");
   var payBank = $("#payBank"), payCard = $("#payCard");
 
-  var cur = { key: null, optionId: null, pay: "bank" };
+  var cur = { key: null, optionId: null, pay: "bank", receipt: "none" };
   var lastFocus = null;
 
   function product() { return PRODUCTS[cur.key]; }
@@ -826,6 +846,19 @@
     }
   }
 
+  function setReceipt(kind) {
+    cur.receipt = kind;
+    $$("[data-receipt]", mReceiptChips).forEach(function (b) {
+      var on = b.getAttribute("data-receipt") === kind;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    fReceiptCash.hidden = kind !== "cash";
+    fReceiptBiz.hidden = kind !== "invoice";
+    fReceiptEmail.hidden = kind !== "invoice";
+    mReceiptHint.hidden = kind !== "invoice";
+  }
+
   function setPay(mode) {
     cur.pay = mode;
     $$(".pay-tab", modal).forEach(function (t) {
@@ -838,6 +871,7 @@
     var needDeposit = mode === "bank" && !(PRODUCTS[cur.key] && PRODUCTS[cur.key].inquiry);
     mDepositorField.hidden = !needDeposit;
     if (!needDeposit) mDepositorField.classList.remove("err");
+    mReceiptField.hidden = !needDeposit;
     mFootNote.innerHTML = mode === "card"
       ? "결제 후 주문 내용을 문자로 보내주시면 더 빠르게 확인합니다."
       : '문자 앱이 열리면 그대로 보내주세요. <a href="tel:+821090777589">대신 전화로 주문 →</a>';
@@ -866,11 +900,12 @@
     mConsult.hidden = !p.inquiry;
     mFootNote.style.display = p.inquiry ? "none" : "";
 
-    [fPlace, fWhen, fRibbon, fSender, fPhone, fDepositor].forEach(function (el) {
+    [fPlace, fWhen, fRibbon, fSender, fPhone, fDepositor, fReceiptCash, fReceiptBiz, fReceiptEmail].forEach(function (el) {
       el.value = "";
       var f = el.closest(".field");
       if (f) f.classList.remove("err");
     });
+    setReceipt("none");
 
     renderOptions();
     renderChips();
@@ -922,6 +957,10 @@
 
   $$(".pay-tab", modal).forEach(function (t) {
     t.addEventListener("click", function () { setPay(t.getAttribute("data-pay")); });
+  });
+
+  $$("[data-receipt]", mReceiptChips).forEach(function (b) {
+    b.addEventListener("click", function () { setReceipt(b.getAttribute("data-receipt")); });
   });
 
   /* the example hint under 일시 stays only until a date is chosen */
@@ -996,6 +1035,12 @@
     lines.push("보내시는 문구: " + fSender.value.trim());
     if (kind !== "consult" && cur.pay === "bank") {
       lines.push("입금자명: " + fDepositor.value.trim());
+      if (cur.receipt === "cash") {
+        lines.push("현금영수증: " + (fReceiptCash.value.trim() || "요청"));
+      } else if (cur.receipt === "invoice") {
+        var inv = [fReceiptBiz.value.trim(), fReceiptEmail.value.trim()].filter(function (v) { return v; });
+        lines.push("계산서: " + (inv.length ? inv.join(" / ") : "요청"));
+      }
     }
     lines.push("받는 분 연락처: " + fPhone.value.trim());
     return lines.join("\n");
