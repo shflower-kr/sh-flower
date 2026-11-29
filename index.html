@@ -672,6 +672,7 @@
       name: "축하 3단 화환",
       sub: "규격과 지역을 고르시면 금액이 바로 나옵니다.",
       whenHint: "예: 12월 5일 오후 2시 예식 또는 행사",
+      placePh: "예: CN웨딩홀 2층 베르테홀",
       options: [
         { id: "metro", label: "수도권", note: "서울 · 경기 · 인천", price: 60000 },
         { id: "nation", label: "전국", note: "수도권 외 지역", price: 90000 }
@@ -682,6 +683,7 @@
       name: "4단 · 특대 화환",
       sub: "규모에 맞춰 전화로 안내드립니다.",
       whenHint: "예: 12월 5일 오후 2시 예식 또는 행사",
+      placePh: "예: CN웨딩홀 2층 베르테홀",
       inquiry: true,
       options: [{ id: "consult", label: "전화 상담", note: "4단 · 특대 규모 상담", price: null }],
       ribbons: ["삼가 故人의 冥福을 빕니다", "祝 開業", "祝 發展"]
@@ -692,7 +694,8 @@
       whenHint: "예: 12월 5일 오전 11시 개업식 또는 행사",
       inquiry: true,
       options: [{ id: "consult", label: "전화 상담", note: "동·서양란 · 개업 화분 상담", price: null }],
-      ribbons: ["祝 開業", "祝 發展", "祝 昇進"]
+      ribbonPh: "축승진",
+      ribbons: ["축승진", "祝 開業", "祝 發展"]
     }
   };
 
@@ -892,7 +895,8 @@
 
     mTitle.textContent = p.name;
     mSub.textContent = p.sub;
-    fRibbon.placeholder = p.inquiry ? "축하·근조 문구" : p.ribbons[0];
+    fPlace.placeholder = p.placePh || "예: 인천세종병원 장례식장 3호실";
+    fRibbon.placeholder = p.ribbonPh || (p.inquiry ? "축하·근조 문구" : p.ribbons[0]);
     fWhen.placeholder = p.whenHint;
     fWhenHint.textContent = p.whenHint;
     fWhenHint.hidden = false;
