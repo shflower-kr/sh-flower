@@ -590,9 +590,9 @@
             <p class="err-msg">보내시는 문구를 적어 주세요.</p>
           </div>
           <div class="field" data-field="phone">
-            <label for="fPhone">받는 분 연락처 <span class="req">필수</span></label>
+            <label for="fPhone">받는분연락처 <span class="req">필수</span></label>
             <input id="fPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" maxlength="20">
-            <p class="err-msg">받는 분 연락처를 확인해 주세요.</p>
+            <p class="err-msg">받는분연락처를 확인해 주세요.</p>
           </div>
         </div>
         <div class="field" data-field="depositor" id="mDepositorField">
@@ -1044,7 +1044,7 @@
         lines.push("계산서: " + (inv.length ? inv.join(" / ") : "요청"));
       }
     }
-    lines.push("받는 분 연락처: " + fPhone.value.trim());
+    lines.push("받는분연락처: " + fPhone.value.trim());
     return lines.join("\n");
   }
 
