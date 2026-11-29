@@ -579,14 +579,14 @@
         </div>
         <div class="row2">
           <div class="field" data-field="sender">
-            <label for="fSender">보내시는 분 <span class="req">필수</span></label>
-            <input id="fSender" type="text" placeholder="예: 홍길동" maxlength="40">
-            <p class="err-msg">보내시는 분을 적어 주세요.</p>
+            <label for="fSender">보내시는 문구 <span class="req">필수</span></label>
+            <input id="fSender" type="text" placeholder="예: SH플라워 대표 황재완" maxlength="40">
+            <p class="err-msg">보내시는 문구를 적어 주세요.</p>
           </div>
           <div class="field" data-field="phone">
-            <label for="fPhone">연락처 <span class="req">필수</span></label>
+            <label for="fPhone">받는 분 연락처 <span class="req">필수</span></label>
             <input id="fPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" maxlength="20">
-            <p class="err-msg">연락처를 확인해 주세요.</p>
+            <p class="err-msg">받는 분 연락처를 확인해 주세요.</p>
           </div>
         </div>
       </fieldset>
@@ -982,8 +982,8 @@
     lines.push("받는 곳: " + fPlace.value.trim());
     lines.push("일시: " + formatWhen(fWhen.value));
     lines.push("리본: " + (fRibbon.value.trim() || p.ribbons[0]));
-    lines.push("보내는 분: " + fSender.value.trim());
-    lines.push("연락처: " + fPhone.value.trim());
+    lines.push("보내시는 문구: " + fSender.value.trim());
+    lines.push("받는 분 연락처: " + fPhone.value.trim());
     return lines.join("\n");
   }
 
