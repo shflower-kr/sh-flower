@@ -266,6 +266,7 @@
   .chip{
     padding:5px 9px;border:1px solid #E5D9C8;background:#fff;color:#786B63;
     font-size:11.5px;cursor:pointer;transition:border-color .15s,color .15s;font-family:inherit;
+    max-width:100%;white-space:normal;line-height:1.5;text-align:left;word-break:keep-all;overflow-wrap:anywhere;
   }
   .chip:hover{border-color:var(--gold);color:var(--wine)}
   .chip.is-on{border-color:var(--wine);color:var(--wine);background:#FFFBF6;box-shadow:inset 0 0 0 1px var(--wine)}
@@ -665,7 +666,7 @@
         { id: "nation", label: "전국", note: "수도권 외 지역", price: 90000 },
         { id: "gyeyang", label: "계양구 장례식장 특별 할인", note: "계양구 5개 장례식장 · 60,000원에서 할인", price: 49000, oldPrice: 60000 }
       ],
-      ribbons: ["삼가 故人의 冥福을 빕니다", "삼가 고인의 명복을 빕니다", "깊은 애도를 표합니다"]
+      ribbons: ["삼가 故人의 冥福을 빕니다", "삼가 고인의 명복을 빕니다", "謹弔", "주님의 위로가 함께 하시기를 기도합니다"]
     },
     congratulation: {
       name: "축하 3단 화환",
