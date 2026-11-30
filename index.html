@@ -610,11 +610,17 @@
           <input id="fRibbon" type="text" placeholder="삼가 故人의 冥福을 빕니다" maxlength="60">
           <div class="chips" id="mChips"></div>
         </div>
+        <div class="field" data-field="sender">
+          <label for="fSender">보내시는 문구 <span class="req">필수</span></label>
+          <input id="fSender" type="text" placeholder="예: SH플라워 대표 황재완" maxlength="40">
+          <p class="err-msg">보내시는 문구를 적어 주세요.</p>
+        </div>
         <div class="row2">
-          <div class="field" data-field="sender">
-            <label for="fSender">보내시는 문구 <span class="req">필수</span></label>
-            <input id="fSender" type="text" placeholder="예: SH플라워 대표 황재완" maxlength="40">
-            <p class="err-msg">보내시는 문구를 적어 주세요.</p>
+          <div class="field" data-field="senderPhone">
+            <label for="fSenderPhone">보내시는 분 연락처 <span class="req">필수</span></label>
+            <input id="fSenderPhone" type="tel" inputmode="tel" placeholder="010-1234-5678 (배송 사진 전송용)" maxlength="20" autocomplete="tel">
+            <p class="hint-msg">배송 완료 사진 전송용 번호입니다.</p>
+            <p class="err-msg">보내시는 분 연락처를 확인해 주세요.</p>
           </div>
           <div class="field" data-field="phone">
             <label for="fPhone">받는분연락처 <span class="req">필수</span></label>
@@ -795,6 +801,7 @@
   var fPlace = $("#fPlace"), fWhen = $("#fWhen"), fRibbon = $("#fRibbon");
   var fWhenHint = $("#fWhenHint");
   var fSender = $("#fSender"), fPhone = $("#fPhone"), mChips = $("#mChips");
+  var fSenderPhone = $("#fSenderPhone");
   var fDepositor = $("#fDepositor"), mDepositorField = $("#mDepositorField");
   var mReceiptField = $("#mReceiptField"), mReceiptChips = $("#mReceiptChips"), mReceiptHint = $("#mReceiptHint");
   var fReceiptCash = $("#fReceiptCash"), fReceiptBiz = $("#fReceiptBiz"), fReceiptEmail = $("#fReceiptEmail");
@@ -936,7 +943,7 @@
     mConsult.hidden = !p.inquiry;
     mFootNote.style.display = p.inquiry ? "none" : "";
 
-    [fPlace, fWhen, fRibbon, fSender, fPhone, fDepositor, fReceiptCash, fReceiptBiz, fReceiptEmail].forEach(function (el) {
+    [fPlace, fWhen, fRibbon, fSender, fSenderPhone, fPhone, fDepositor, fReceiptCash, fReceiptBiz, fReceiptEmail].forEach(function (el) {
       el.value = "";
       var f = el.closest(".field");
       if (f) f.classList.remove("err");
@@ -1004,7 +1011,7 @@
   fWhen.addEventListener("change", function () { fWhenHint.hidden = !!fWhen.value; });
 
   /* clear a field's error as soon as it is edited */
-  [fPlace, fWhen, fRibbon, fSender, fPhone, fDepositor].forEach(function (el) {
+  [fPlace, fWhen, fRibbon, fSender, fSenderPhone, fPhone, fDepositor].forEach(function (el) {
     el.addEventListener("input", function () {
       var f = el.closest(".field");
       if (f) f.classList.remove("err");
@@ -1038,13 +1045,14 @@
       ["place", fPlace.value.trim().length > 0],
       ["when", !!fWhen.value],
       ["sender", fSender.value.trim().length > 0],
+      ["senderPhone", fSenderPhone.value.replace(/[^0-9]/g, "").length >= 9],
       ["depositor", !needDeposit || fDepositor.value.trim().length > 0],
       ["phone", fPhone.value.replace(/[^0-9]/g, "").length >= 9]
     ];
     checks.forEach(function (c) { setErr(c[0], !c[1]); if (!c[1]) bad.push(c[0]); });
     if (bad.length) {
       mStatus.textContent = "필수 항목을 확인해 주세요.";
-      var firstEl = { place: fPlace, when: fWhen, sender: fSender, depositor: fDepositor, phone: fPhone }[bad[0]];
+      var firstEl = { place: fPlace, when: fWhen, sender: fSender, senderPhone: fSenderPhone, depositor: fDepositor, phone: fPhone }[bad[0]];
       if (firstEl) firstEl.focus();
       return false;
     }
@@ -1078,6 +1086,7 @@
         lines.push("계산서: " + (inv.length ? inv.join(" / ") : "요청"));
       }
     }
+    lines.push("보내시는 분 연락처: " + fSenderPhone.value.trim());
     lines.push("받는분연락처: " + fPhone.value.trim());
     return lines.join("\n");
   }
